@@ -4,7 +4,7 @@ author: Martin Weise
 
 # DBRepo
 
-[![Documentation](https://github.com/DBRepo-Project/dbrepo-docs/actions/workflows/docs.yml/badge.svg)](https://github.com/DBRepo-Project/dbrepo-docs/actions/workflows/docs.yml){ tabindex=-1 }
+[![Documentation](https://github.com/DBRepo-Project/dbrepo-docs/actions/workflows/publish-docs.yml/badge.svg)](https://github.com/DBRepo-Project/dbrepo-docs/actions/workflows/publish-docs.yml){ tabindex=-1 }
 [![GitHub License](https://img.shields.io/github/license/DBRepo-Project/dbrepo)](https://github.com/DBRepo-Project/dbrepo/blob/main/LICENSE){ tabindex=-1 }
 
 Documentation for [DBRepo @DBREPO_VERSION@](https://github.com/DBRepo-Project/dbrepo/releases/tag/v@DBREPO_VERSION@)

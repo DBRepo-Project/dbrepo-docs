@@ -14,7 +14,7 @@ helm upgrade --install dbrepo \
   -n dbrepo \
   "oci://ghcr.io/dbrepo-project/helm/dbrepo" \
   --values ./values.yaml \
-  --version "@DBREPO_VERSION@" \
+  --version "@CHART_VERSION@" \
   --create-namespace \
   --cleanup-on-fail
 ```

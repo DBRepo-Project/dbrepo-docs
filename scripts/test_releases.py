@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from releases import MANIFEST, assemble, plan, share_media
-from render import FILES, LocalLinks, unpack, verify
+from render import FILES, LocalLinks, component_versions, unpack, verify
 import tarfile
 
 
@@ -33,6 +33,19 @@ class ReleaseTest(unittest.TestCase):
             sums[name] = hashlib.sha256(data).hexdigest()
         (self.base / MANIFEST).write_text(json.dumps(
             {"tag": "v1.15.0", "source": "sha", "templates": "a" * 40, "files": sums}))
+
+    def test_independent_component_versions(self):
+        folder = self.base / "python"
+        folder.mkdir()
+        (folder / "release-versions.json").write_text(json.dumps(
+            {"app": "1.15.1", "python": "1.15.0", "chart": "1.15.2"}))
+        (folder / "index.html").write_text("DBRepo Python client 1.15.0")
+        self.assertEqual(component_versions(self.base, "1.15.1"), ("1.15.0", "1.15.2"))
+        with self.assertRaises(ValueError):
+            component_versions(self.base, "1.15.0")
+        (folder / "index.html").write_text("DBRepo Python client 1.13.3")
+        with self.assertRaises(ValueError):
+            component_versions(self.base, "1.15.1")
 
     def test_template_revision(self):
         self.bundle()

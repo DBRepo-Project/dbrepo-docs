@@ -3,7 +3,7 @@
 set -euo pipefail
 test "$GITHUB_EVENT_NAME" = pull_request
 sha=dc4a668ce667b6469c7e35956bd40e696534126c
-tools=c893ffcf8b2a6715fe540fbb7d9aa218f6966a0f
+tools=0bdbfb6f111937cfa273ef74d223b16192500b45
 repo=repos/DBRepo-Project/dbrepo
 test "$(gh api "$repo/commits/v1.15.0" --jq .sha)" = "$sha"
 work=$(mktemp -d)

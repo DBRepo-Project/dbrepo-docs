@@ -75,6 +75,17 @@ class LocalLinks(HTMLParser):
                     raise ValueError(f"Broken link in {self.page}: {value}")
 
 
+def component_versions(docs, version):
+    versions = json.loads((docs / "python/release-versions.json").read_text())
+    if versions["app"] != version or not all(
+        re.fullmatch(r"\d+\.\d+\.\d+", versions[name]) for name in ("python", "chart")
+    ):
+        raise ValueError("Invalid release component versions")
+    if f"DBRepo Python client {versions['python']}" not in (docs / "python/index.html").read_text():
+        raise ValueError("Sphinx version mismatch")
+    return versions["python"], versions["chart"]
+
+
 def render(source, assets, tag, sha, output):
     verify(assets, tag, sha)
     version = tag[1:]
@@ -86,8 +97,7 @@ def render(source, assets, tag, sha, output):
         unpack(assets / "python-sphinx.tar.gz", docs / "python")
         if f"## [{tag}]" not in (docs / "dev/changelog.md").read_text():
             raise ValueError("Release missing from changelog")
-        if f"DBRepo Python client {version}" not in (docs / "python/index.html").read_text():
-            raise ValueError("Sphinx version mismatch")
+        client, chart = component_versions(docs, version)
         shutil.copytree(docs / ".openapi", docs / "openapi", ignore=shutil.ignore_patterns(".*", "*.md"))
         shutil.copy(assets / "openapi.yaml", docs / "openapi/api.yaml")
         shutil.copy(assets / "rest.md", docs / "api/rest.md")
@@ -104,6 +114,7 @@ def render(source, assets, tag, sha, output):
             text = text.replace("](/infrastructures/dbrepo/1.13/", f"]({ROOT}1.13/")
             text = text.replace("https://github.com/DBRepo-Project/dbrepo/blob/main/",
                                 f"https://github.com/DBRepo-Project/dbrepo/blob/{tag}/")
+            text = text.replace("@PYTHON_VERSION@", client).replace("@CHART_VERSION@", chart)
             file.write_text(text.replace("@DBREPO_VERSION@", version))
         subprocess.run(["zensical", "build", "--strict"], cwd=work, check=True)
         site = work / "site"
@@ -121,11 +132,11 @@ def render(source, assets, tag, sha, output):
             links.check(html)
         expected = {
             "index.html": f"DBRepo {version}",
-            "api/python/index.html": f"dbrepo=={version}",
+            "api/python/index.html": f"dbrepo=={client}",
             "api/rest/index.html": "/api/v1/database/{databaseId}/replicas",
             "python/guide/rest-client.html": "add_database_replica",
             "dev/changelog/index.html": tag,
-            "maintainer-guide/install-kubernetes/index.html": version,
+            "maintainer-guide/install-kubernetes/index.html": chart,
             "dev/replication-existing-databases/index.html": "REPLICATION_PEER_CREDENTIALS",
             "openapi/swagger-ui.html": "api.yaml",
         }

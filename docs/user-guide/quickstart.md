@@ -37,7 +37,7 @@ database public. This can be changed later.
 
 ### Python
 
-Install `dbrepo==@DBREPO_VERSION@` and pandas. Run the Python examples in order
+Install `dbrepo==@PYTHON_VERSION@` and pandas. Run the Python examples in order
 in one session. Set `DBREPO_URL`, `DBREPO_USER` and `DBREPO_PASSWORD` in the
 environment. Choose a container ID from `client.get_containers()` and set
 `CONTAINER_ID` to that value before creating the database.

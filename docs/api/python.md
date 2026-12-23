@@ -3,12 +3,12 @@
 Install the client that matches your DBRepo instance.
 
 ```shell
-python -m pip install "dbrepo==@DBREPO_VERSION@"
+python -m pip install "dbrepo==@PYTHON_VERSION@"
 ```
 
 - [REST client](../python/guide/rest-client.html)
 - [AMQP client](../python/guide/amqp-client.html)
-- [Python package on PyPI](https://pypi.org/project/dbrepo/@DBREPO_VERSION@/)
+- [Python package on PyPI](https://pypi.org/project/dbrepo/@PYTHON_VERSION@/)
 
 ## Queue a replica
 

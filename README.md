@@ -1,7 +1,8 @@
 # DBRepo documentation
 
 [Read the documentation](https://dbrepo-project.github.io/dbrepo-docs/). Edit the guides in
-`docs/` and navigation in `zensical.toml`. Use `@DBREPO_VERSION@` for the release number.
+`docs/` and navigation in `zensical.toml`. Use `@DBREPO_VERSION@` for the release number,
+`@CHART_VERSION@` for Helm and `@PYTHON_VERSION@` for the Python package.
 The application repository owns the changelog, operational guides and generated API references.
 
 ## Build a preview

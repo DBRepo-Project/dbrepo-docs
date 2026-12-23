@@ -19,8 +19,7 @@ database public. This can be [changed later](update-visibility).
 
 !!! info "Python Compatibility"
 
-    Ensure that you use the same Python library version as the target instance. For example: if you see `@DBREPO_VERSION@` in the
-    bottom left, you need to use the `@DBREPO_VERSION@` Python library.
+    For DBRepo `@DBREPO_VERSION@` install `dbrepo==@PYTHON_VERSION@`.
 
 List all available containers with their database engine descriptions and obtain a container id.
 

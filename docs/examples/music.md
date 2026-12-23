@@ -23,7 +23,7 @@ vectors and training a SVM, the ML-model can classify emotions of the provided .
 
 DBRepo is used as relational data storage of the raw- and aggregated features, prediction results and the splits of the
 training- and test data. For each of the 400 .mp3 files, 40 MFCC feature vectors are generated. This data is stored
-in aggregated form in the [`aggregated_features`](https://dbrepo1.ec.tuwien.ac.at/pid/47) table.
+in aggregated form in the `aggregated_features` table.
 
 ## DBRepo Features
 

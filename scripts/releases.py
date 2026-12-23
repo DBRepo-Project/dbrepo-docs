@@ -62,6 +62,10 @@ def assemble(output, legacy, versions):
                for v in versions]
     (output / "versions.json").write_text(json.dumps(records + old, indent=2) + "\n")
     shutil.copy(output / latest / "llms.txt", output / "llms.txt")
+    for path in ("llms.txt", "openapi/api.yaml"):
+        alias = output / "latest" / path
+        alias.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(output / latest / path, alias)
     # Preserve nested links, searches and anchors as well as the site root.
     for page in [Path("index.html")] + [Path("latest") / p.relative_to(output / latest)
                                       for p in (output / latest).rglob("*.html")]:

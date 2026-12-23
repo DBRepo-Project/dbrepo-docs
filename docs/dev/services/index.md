@@ -406,7 +406,7 @@ A user wants to import a database dump in `.sql` (or in `.sql.gz`) format into D
 === "UI"
 
     First, create a new database as descriped in the [Create Database](#create-database) use-case above. Then, import
-    the database dump `dump.sql` via the [MySQL Workbench](https://www.mysql.com/products/workbench/) client which is
+    the database dump `dump.sql` via the [MySQL Workbench](https://dev.mysql.com/doc/workbench/en/) client which is
     semi-compatible with MariaDB databases, i.e. core features work some status/performance features do not.
 
     Setup a new connection in the MySQL Workbench (c.f. Figure 14) by clicking the small

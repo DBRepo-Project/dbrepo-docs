@@ -30,10 +30,6 @@ in JPEG format, set `LOGO: "/logo.JPEG"` in the `.env` file and start the contai
 docker run -v /path/to/your_logo.JPEG:/logo.JPEG ...
 ```
 
-<figure markdown>
-![](images/custom_logo.png)
-</figure>
-
 ## Custom Icon
 
 The default placeholder icon can be replaced by mounting your own icon with a volume.
@@ -41,10 +37,6 @@ The default placeholder icon can be replaced by mounting your own icon with a vo
 ```console
 docker run -v /path/to/your_logo.ico:/favicon.ico ...
 ```
-
-<figure markdown>
-![](images/custom_icon.png)
-</figure>
 
 In case your icon is not in ICO format, you need to change the environment variable `ICON` accordingly, e.g. for an icon
 in GIF format, set `ICON: "/favicon.GIF"` in the `.env` file and start the container with a volume.

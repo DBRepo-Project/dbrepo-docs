@@ -38,14 +38,12 @@ DBRepo logo in various formats:
   FAIR-Compliant RDM Framework: Insights from TU Wien and ITB, in *Proceedings of the International Conference on Data
   and Software Engineering*, October 28-29th (Batam, Indonesia).
   DOI: [10.1109/ICoDSE68111.2025.11351906](https://doi.org/10.1109/ICoDSE68111.2025.11351906)<br />
-  \[[PDF](https://ec.tuwien.ac.at/~weise/pdf/danar2025rdmframework.pdf)\]
 
 ##### 2024
 
 * Weise, M., & Rauber, A. (2024). DBRepo: A Data Repository System for Research Data in Databases, in *Proceedings of
   the 2024 IEEE International Conference on Big Data*, pp. 322–331, December 15-18th (Washington DC, USA).
   DOI: [10.1109/bigdata62323.2024.10825401](https://doi.org/10.1109/bigdata62323.2024.10825401)<br />
-  \[[PDF](https://ec.tuwien.ac.at/~weise/pdf/weise2024dbrepo.pdf)\] \[[Slides](https://ec.tuwien.ac.at/~weise/pdf/weise2024dbrepo_presentation.pdf)\]
 
 * Altug, B., Weise, M., & Rauber, A. (2024). Generating Semantic Context for Data Interoperability in Relational
   Databases using BGE M3-Embeddings, at *ML in PL Conference*. [Poster]. DOI: [10.34726/7280](https://doi.org/10.34726/7280)
@@ -57,12 +55,11 @@ DBRepo logo in various formats:
   Repository Infrastructure Supporting Virtual Research Environments. [Poster]. *International Data Week*,
   October 23-26th (Salzburg, Austria).
   DOI: [10.34726/5143](https://doi.org/10.34726/5143) :wikimedia-open-access:<br />
-  \[[PDF](https://ec.tuwien.ac.at/~weise/pdf/weise2023_scidatacon_abstract.pdf)\] \[[Poster](https://repositum.tuwien.at/bitstream/20.500.12708/189319/2/Weise-2023-Repository%20Infrastructure%20Supporting%20Virtual%20Research%20Environm...-vor.pdf)\]
+  \[[Poster](https://repositum.tuwien.at/bitstream/20.500.12708/189319/2/Weise-2023-Repository%20Infrastructure%20Supporting%20Virtual%20Research%20Environm...-vor.pdf)\]
 
 * Weise, M., Miksa, T., Grantner, T., Taha, J., Moser, M., Tsepelakis, S., Sanchez-Solis, B. & Rauber, A. (2023).
   Research Data Infrastructure Landscape at TU Wien. [Poster]. *Austrian-Slowenian High Performance Computing
   Meeting*. :wikimedia-open-access:<br />
-  \[[PDF](https://ec.tuwien.ac.at/~weise/pdf/weise2023landscape_paper.pdf)\] \[[Poster](https://ec.tuwien.ac.at/~weise/pdf/weise2023landscape_poster.pdf)\]
 
 * Weise, M., Grantner, T., Taha, J., Staudinger, M., Gergely, E., Stytsenko, K., Ganguly, R. & Rauber, A. (2023).
   DBRepo: A Repository for Databases supporting Data Versioning, Schema Semantics and FAIR Principles, at *Open
@@ -103,5 +100,4 @@ DBRepo logo in various formats:
   accessed 2022-04-12. :wikimedia-open-access:<br />
 
 * Gergely, E. (2021). Better Support for Research: Current Cooperation Projects. [Online].
-  URL: [https://zid.univie.ac.at/it-news/artikel/news/cluster-forschungsdaten/](https://zid.univie.ac.at/it-news/artikel/news/cluster-forschungsdaten/)
   accessed 2022-04-12. :wikimedia-open-access:<br />

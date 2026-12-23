@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from releases import MANIFEST, assemble, plan
-from render import FILES, unpack, verify
+from render import FILES, LocalLinks, unpack, verify
 import tarfile
 
 
@@ -79,6 +79,15 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(tarfile.FilterError):
             unpack(path, self.base / "output")
 
+    def test_local_links(self):
+        page = self.base / "index.html"
+        page.write_text('<a href="./#heading">Read</a><img src="/dbrepo-docs/1.15.0/logo.png">')
+        links = LocalLinks(self.base, "1.15.0")
+        with self.assertRaisesRegex(ValueError, "logo.png"):
+            links.check(page)
+        (self.base / "logo.png").touch()
+        links.check(page)
+
     def test_old_versions_and_deep_links(self):
         old = self.base / "old"
         out = self.base / "site"
@@ -88,7 +97,10 @@ class ReleaseTest(unittest.TestCase):
         (out / "1.15.0/api").mkdir(parents=True)
         (out / "1.15.0/api/index.html").write_text("new reference")
         (out / "1.15.0/llms.txt").write_text("links")
+        (out / "1.15.0/openapi").mkdir()
+        (out / "1.15.0/openapi/api.yaml").write_text("schema")
         assemble(out, old, ["1.15.0"])
+        self.assertEqual((out / "latest/openapi/api.yaml").read_text(), "schema")
         self.assertEqual((out / "1.14/index.html").read_text(), "old version")
         self.assertIn("../../1.15.0/api/", (out / "latest/api/index.html").read_text())
         self.assertIn("1.15.0/", (out / "index.html").read_text())

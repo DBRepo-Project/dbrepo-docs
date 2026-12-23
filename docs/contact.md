@@ -18,7 +18,7 @@ A-1040 Vienna, Austria
 
 ### Technical Lead
 
-Projektass. Dipl.-Ing. [Martin Weise](https://ec.tuwien.ac.at/~weise/)<br />
+Projektass. Dipl.-Ing. Martin Weise<br />
 Technische Universit&auml;t Wien<br />
 Research Unit Data Science<br />
 Favoritenstra&szlig;e 9-11<br />

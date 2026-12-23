@@ -33,11 +33,6 @@ Currently `HAVING` conditions, `LIMIT` (and by extension `OFFSET`) statements ar
 A subset can be created by specifying a source view (e.g. My View), select the columns that are included in the subset
 and optionally filter by values (e.g. `lot_shape` = `Reg`).
 
-<video autoplay loop>
-  <source src="/videos/create-subset.webm" type="video/webm" />
-  <source src="/videos/create-subset.mp4" type="video/mp4" />
-</video>
-
 ### Python
 
 ```python

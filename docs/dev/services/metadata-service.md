@@ -73,7 +73,7 @@ services:
 The service provides metadata to the table columns in
 the [Metadata Database](metadata-db) from registered ontologies
 like Wikidata [`wd:`](https://wikidata.org), Ontology of Units of
-Measurement [`om2:`](https://www.ontology-of-units-of-measure.org/resource/om-2), Friend of a
+Measurement [`om2:`](https://github.com/HajoRijgersberg/OM), Friend of a
 Friend [`foaf:`](http://xmlns.com/foaf/0.1/), the [`prov:`](http://www.w3.org/ns/prov#) namespace, etc.
 
 ## Limitations

@@ -42,7 +42,7 @@ If your TLS private key as a password, you need to specify it in the `dbrepo.con
 ### Connection Timeouts
 
 The reverse proxy has a defined timeout of 90 seconds on all requests (these are also enforced in the
-[User Interface](ui) using the [`axios`](https://www.npmjs.com/package/axios)
+[User Interface](ui) using the [`axios`](https://axios-http.com/)
 module). For large databases these timeouts may need to be increased, e.g. the timeout for creating subsets is by
 default already increased to 600 seconds.
 
@@ -109,7 +109,7 @@ scrape_configs:
 ## Security
 
 1. Enable TLS encryption by downloading
-   the [`dbrepo.conf`](https://raw.githubusercontent.com/DBRepo-Project/dbrepo/main/dbrepo-gateway-service/dbrepo.conf)
+   the [`dbrepo.conf`](https://raw.githubusercontent.com/DBRepo-Project/dbrepo/v@DBREPO_VERSION@/dbrepo-gateway-service/dbrepo.conf)
    and editing the *server* block to include your TLS certificate (with trust chain) `fullchain.pem` and TLS private key
    `privkey.pem` (PEM-encoded).
 

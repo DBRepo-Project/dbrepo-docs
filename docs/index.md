@@ -16,23 +16,18 @@ Documentation for [DBRepo @DBREPO_VERSION@](https://github.com/DBRepo-Project/db
 destination and [recover interrupted transfers](dev/replication-outbox-recovery.md).
 For automated administration, see the [Python client](api/python.md) and [REST API](api/rest.md).
 
-DBRepo is an open-source database repository that cover the data life cycle supporting data evolution,
--citation and -versioning. It implements the query store of the [RDA WGDC](https://doi.org/10.1162/99608f92.be565013) on
-precisely identifying arbitrary subsets of data.
+DBRepo stores relational research data and tracks changes over time.
+Its query store supports citation of subsets according to the recommendations of
+the RDA Working Group on Data Citation (DOI `10.1162/99608f92.be565013`).
 
-## Why use DBRepo?
+## What can I do with DBRepo?
 
-* **Built-in search** makes your dataset searchable without extra effort: metadata is generated automatically for data
-  in your databases.
-* **Citable datasets** adopting the recommendations of the RDA-WGDC, arbitrary subsets can be precisely, persistently
-  identified using data versioning of MariaDB and the DataCite schema for minting DOIs.
-* **Powerful API for Data Scientists** with our strongly typed Python Library, Data Scientists can import, export and
-  work with data from Jupyter Notebook or Python script, optionally using Pandas DataFrames.
-* **Cloud Native** our lightweight Helm chart allows for installations on any cloud provider or private-cloud setting
-  that has an underlying PV storage provider.
+* Find databases, tables and columns using the built-in search.
+* Save a query and cite the data it returned at a specific time.
+* Import and export data from a notebook using the [Python client](api/python.md).
+* [Install DBRepo](maintainer-guide/index.md) with Docker Compose or Helm.
 
-Installing DBRepo is very easy or
-[give it a try online](user-guide/quickstart/).
+Follow the [quickstart](user-guide/quickstart.md) to run your first query.
 
 ## Who is using DBRepo?
 

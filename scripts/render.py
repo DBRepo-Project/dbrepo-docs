@@ -1,6 +1,8 @@
 """Render one exact release in a disposable directory, without stale source fallbacks."""
 import argparse
 import hashlib
+from html.parser import HTMLParser
+from urllib.parse import unquote, urljoin, urlparse
 import json
 import re
 import shutil
@@ -45,6 +47,32 @@ def unpack(archive, target):
             bundle.extract(member, target, filter="data")
 
 
+class LocalLinks(HTMLParser):
+    def __init__(self, root, version):
+        super().__init__()
+        self.root = root
+        self.base = f"{ROOT}{version}/"
+
+    def check(self, page):
+        self.page = page.relative_to(self.root)
+        self.reset()
+        self.feed(page.read_text())
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        for attr, value in attrs:
+            if attr not in {"href", "src", "poster"} or not value:
+                continue
+            url = urljoin(self.base + self.page.as_posix(), value)
+            if url.startswith(self.base):
+                path = unquote(urlparse(url[len(self.base):]).path)
+                dest = self.root / path
+                if dest.is_dir():
+                    dest = dest / "index.html"
+                if not dest.is_file():
+                    raise ValueError(f"Broken link in {self.page}: {value}")
+
+
 def render(source, assets, tag, sha, output):
     verify(assets, tag, sha)
     version = tag[1:]
@@ -69,16 +97,24 @@ def render(source, assets, tag, sha, output):
             if re.search(r"\]\(\s*\)", text):
                 raise ValueError(f"Empty link in {file}")
             text = text.replace("](../../.scripts/", f"](https://github.com/DBRepo-Project/dbrepo/blob/{tag}/.scripts/")
+            text = text.replace("](/infrastructures/dbrepo/1.13/api/dashboard-service/)",
+                                f"]({ROOT}1.13/dev/services/dashboard-service/)")
+            text = text.replace("](/infrastructures/dbrepo/1.13/", f"]({ROOT}1.13/")
             file.write_text(text.replace("@DBREPO_VERSION@", version))
         subprocess.run(["zensical", "build", "--strict"], cwd=work, check=True)
         site = work / "site"
         # Sphinx static assets include underscore-prefixed directories.
         shutil.copytree(docs / "python", site / "python", dirs_exist_ok=True)
+        # Template fragments are inputs to the theme, not standalone HTML pages.
+        if (site / "overrides").exists():
+            shutil.rmtree(site / "overrides")
+        links = LocalLinks(site, version)
         for html in site.rglob("*.html"):
             text = html.read_text()
             updated = re.sub(r'src="/(videos|images)/', rf'src="/dbrepo-docs/{version}/\1/', text)
             if updated != text:
                 html.write_text(updated)
+            links.check(html)
         expected = {
             "index.html": f"DBRepo {version}",
             "api/python/index.html": f"dbrepo=={version}",

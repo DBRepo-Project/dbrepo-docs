@@ -43,6 +43,15 @@ jobs:
             echo 'bootstrap=true' >> "$GITHUB_OUTPUT"
             echo 'latest=1.15.0' >> "$GITHUB_OUTPUT"
           else
+            # A release may still be generating references when the site changes.
+            if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+              for attempt in {1..20}; do
+                if gh release view -R DBRepo-Project/dbrepo --json assets --jq '.assets[].name' | grep -Fxq docs-manifest.json; then
+                  break
+                fi
+                sleep 30
+              done
+            fi
             python scripts/releases.py plan "$RUNNER_TEMP/releases.json" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.plan.outputs.bootstrap == 'true'
@@ -123,6 +132,7 @@ jobs:
           fail: ${{ github.event_name == 'pull_request' }}
           args: >-
             site/
+            --root-dir .
             --exclude-path site/dev/changelog
             --exclude 'gitlab\.phaidra\.org'
             --exclude 'dbrepo-project\.github\.io/dbrepo-docs/'

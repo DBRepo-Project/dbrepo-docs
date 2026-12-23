@@ -30,10 +30,10 @@ measurements used in databases.
 
 ## Index
 
-There is only one
-index [`database`](https://raw.githubusercontent.com/DBRepo-Project/dbrepo/main/dbrepo-search-db/init/indices/database.json)
-that holds all the metadata information which is mirrored from
-the [Metadata Database](metadata-db).
+The [`database` mapping](https://github.com/DBRepo-Project/dbrepo/blob/v@DBREPO_VERSION@/dbrepo-search-service/database.json)
+describes metadata mirrored from the [Metadata Database](metadata-db.md).
+Search checks current metadata and permissions on every request.
+See [response permissions](#response-permissions) for details.
 
 <figure markdown>
 ![Mirroring statistical properties in Metadata Database and Search Database](../../images/statistics-mirror.png)
@@ -41,7 +41,7 @@ the [Metadata Database](metadata-db).
 
 ## Faceted Browsing
 
-This service enables the frontend to search the `database` index with eight different *types* of desired results
+This service enables the frontend to search for eight different *types* of desired results
 (database, table, column, view, identifier, user, concept, unit) and their *facets*.
 
 For example, the [User Interface](ui) allows for the search of databases that contain a certain
@@ -71,11 +71,6 @@ values can also be compared directly without a conversion.
     We strongly encourage you to help us implement it as we are welcoming contributors to open-source software and get
     in [contact](../../contact) with us, we happily answer requests for collaboration with attached CV and your programming
     experience!
-
-## Security
-
-(none)
-
 
 ## Response permissions
 

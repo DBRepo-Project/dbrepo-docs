@@ -8,8 +8,9 @@ import re
 import shutil
 import subprocess
 import tempfile
+from urllib.parse import unquote, urljoin, urlsplit
 
-from render import FILES, render, verify
+from render import FILES, ROOT, render, verify
 
 APP = "DBRepo-Project/dbrepo"
 DOCS = "DBRepo-Project/dbrepo-docs"
@@ -50,7 +51,49 @@ def archive(repo, commit, dest):
         subprocess.run(["tar", "-xz", "--strip-components=1", "-C", dest], stdin=f, check=True)
 
 
+def share_media(output, versions):
+    """Keep the first copy of an unchanged image, video or slide deck."""
+    if len(versions) < 2:
+        return
+    seen = {}
+    for version in reversed(versions):
+        folder = output / version
+        duplicates = {}
+        for group in ("images", "videos", "presentations"):
+            for file in (folder / group).rglob("*"):
+                if not file.is_file() or file.stat().st_size < 65536:
+                    continue
+                path = file.relative_to(folder).as_posix()
+                key = (path, hashlib.sha256(file.read_bytes()).digest())
+                original = seen.setdefault(key, version)
+                if original != version:
+                    duplicates[path] = original
+        if not duplicates:
+            continue
+
+        def link(match):
+            url = urljoin(page_url, match[1])
+            if not url.startswith(base):
+                return match[0]
+            parts = urlsplit(url[len(base):])
+            original = duplicates.get(unquote(parts.path))
+            if original is None:
+                return match[0]
+            return match[0].replace(match[1], f"{urlsplit(ROOT).path}{original}/{url[len(base):]}")
+
+        base = f"{ROOT}{version}/"
+        for page in folder.rglob("*.html"):
+            page_url = base + page.relative_to(folder).as_posix()
+            html = page.read_text()
+            updated = re.sub(r'(?:src|href|poster)="([^"]+)"', link, html)
+            if updated != html:
+                page.write_text(updated)
+        for path in duplicates:
+            (folder / path).unlink()
+
+
 def assemble(output, legacy, versions):
+    share_media(output, versions)
     # Copy the old releases exactly. Replace their stale latest symlink with portable redirects.
     old = json.loads((legacy / "versions.json").read_text())
     for record in old:

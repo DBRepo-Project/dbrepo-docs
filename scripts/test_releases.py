@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from releases import MANIFEST, assemble, plan
+from releases import MANIFEST, assemble, plan, share_media
 from render import FILES, LocalLinks, unpack, verify
 import tarfile
 
@@ -32,7 +32,16 @@ class ReleaseTest(unittest.TestCase):
             (self.base / name).write_bytes(data)
             sums[name] = hashlib.sha256(data).hexdigest()
         (self.base / MANIFEST).write_text(json.dumps(
-            {"tag": "v1.15.0", "source": "sha", "files": sums}))
+            {"tag": "v1.15.0", "source": "sha", "templates": "a" * 40, "files": sums}))
+
+    def test_template_revision(self):
+        self.bundle()
+        file = self.base / MANIFEST
+        manifest = json.loads(file.read_text())
+        manifest["templates"] = "../another-version"
+        file.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "revision"):
+            verify(self.base, "v1.15.0", "sha")
 
     def test_release_order(self):
         rows = [release(v) for v in ("1.15.1", "1.15.10", "1.15.2", "1.14.1", "2.0.0-rc1")]
@@ -87,6 +96,24 @@ class ReleaseTest(unittest.TestCase):
             links.check(page)
         (self.base / "logo.png").touch()
         links.check(page)
+
+    def test_shared_media(self):
+        versions = ["1.15.1", "1.15.0"]
+        for version in versions:
+            folder = self.base / version
+            (folder / "videos").mkdir(parents=True)
+            (folder / "videos/demo.mp4").write_bytes(b"a" * 70000)
+            (folder / "videos/new.mp4").write_bytes(version.encode() * 70000)
+            (folder / "index.html").write_text(
+                f'<source src="/dbrepo-docs/{version}/videos/demo.mp4">'
+                '<a href="./videos/demo.mp4#start">Play</a><a href="videos/new.mp4">New</a>')
+        share_media(self.base, versions)
+        self.assertTrue((self.base / "1.15.0/videos/demo.mp4").is_file())
+        self.assertFalse((self.base / "1.15.1/videos/demo.mp4").exists())
+        self.assertTrue((self.base / "1.15.1/videos/new.mp4").is_file())
+        html = (self.base / "1.15.1/index.html").read_text()
+        self.assertEqual(html.count("/dbrepo-docs/1.15.0/videos/demo.mp4"), 2)
+        self.assertIn("#start", html)
 
     def test_old_versions_and_deep_links(self):
         old = self.base / "old"

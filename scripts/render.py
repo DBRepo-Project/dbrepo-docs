@@ -21,6 +21,8 @@ def verify(assets, tag, sha):
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         raise ValueError("Expected a stable release tag")
     manifest = json.loads((assets / "docs-manifest.json").read_text())
+    if not re.fullmatch(r"[0-9a-f]{40}", manifest.get("templates", "")):
+        raise ValueError("Missing or invalid documentation revision")
     if manifest["tag"] != tag or manifest["source"] != sha or set(manifest["files"]) != FILES:
         raise ValueError(f"Wrong or incomplete documentation for {tag}")
     for name, digest in manifest["files"].items():
@@ -100,6 +102,8 @@ def render(source, assets, tag, sha, output):
             text = text.replace("](/infrastructures/dbrepo/1.13/api/dashboard-service/)",
                                 f"]({ROOT}1.13/dev/services/dashboard-service/)")
             text = text.replace("](/infrastructures/dbrepo/1.13/", f"]({ROOT}1.13/")
+            text = text.replace("https://github.com/DBRepo-Project/dbrepo/blob/main/",
+                                f"https://github.com/DBRepo-Project/dbrepo/blob/{tag}/")
             file.write_text(text.replace("@DBREPO_VERSION@", version))
         subprocess.run(["zensical", "build", "--strict"], cwd=work, check=True)
         site = work / "site"

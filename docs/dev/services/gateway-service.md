@@ -6,14 +6,14 @@ author: Martin Weise
 
 !!! debug "Debug Information"
 
-    Image: [`docker.io/nginx:1.27.3-alpine3.20-slim`](https://hub.docker.com/r/nginx)
+    Image: [`docker.io/nginx:1.28`](https://hub.docker.com/r/nginx)
 
     * Ports: 80/tcp
 
 ## Overview
 
 Provides a single point of access to the *application programming interface* (API) and configures a
-standard [NGINX](https://www.nginx.com/) reverse proxy for load balancing. This component is optional if you already
+standard [NGINX](https://nginx.org/en/) reverse proxy for load balancing. This component is optional if you already
 have a load balancer or reverse proxy running.
 
 ## Settings
@@ -27,7 +27,7 @@ To setup SSL/TLS encryption, mount your TLS certificate and TLS private key into
 services:
   ...
   dbrepo-gateway-service:
-    image: docker.io/nginx:1.25-alpine-slim
+    image: docker.io/nginx:1.28
     ports:
       - "80:80"
       - "443:443"

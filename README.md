@@ -31,7 +31,7 @@ bundle skips the periodic build. Preview and weekly link checks cannot publish.
 
 The latest version uses the current guides. Older versions from 1.15.0 onward use
 the template revision recorded in the release manifest. The versioned pages for
-1.13, 1.14 and 1.14.1 come from the last legacy Pages commit. The root and
+1.13, 1.14 and 1.14.1 come from the last legacy Pages commit. Matching media files of at least 64 KiB are shared across new versions. The root and
 `latest/` point to the highest stable version. Set the GitHub Pages source to
 GitHub Actions and allow main in the github-pages environment.
 

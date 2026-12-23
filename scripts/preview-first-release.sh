@@ -15,7 +15,7 @@ gh api "$repo/tarball/$tools" | tar -xz --wildcards --strip-components=1 -C "$wo
   python -m pip install -r .scripts/release-docs/requirements.txt ./lib/python
   bash .scripts/release-docs/build.sh v1.15.0 "$work/assets"
   cd "$work/assets"
-  sha256sum rest.md guides.tar.gz python-sphinx.tar.gz openapi.yaml | jq -Rn --arg sha "$sha" '{tag:"v1.15.0",source:$sha,files:([inputs|split("  ")|{(.[1]):.[0]}]|add)}' > docs-manifest.tmp
+  sha256sum rest.md guides.tar.gz python-sphinx.tar.gz openapi.yaml | jq -Rn --arg sha "$sha" --arg docs "$GITHUB_SHA" '{tag:"v1.15.0",source:$sha,templates:$docs,files:([inputs|split("  ")|{(.[1]):.[0]}]|add)}' > docs-manifest.tmp
   mv docs-manifest.tmp docs-manifest.json
 )
 python scripts/render.py . "$work/assets" v1.15.0 "$sha" site/1.15.0

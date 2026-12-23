@@ -406,7 +406,7 @@ A user wants to import a database dump in `.sql` (or in `.sql.gz`) format into D
 === "UI"
 
     First, create a new database as descriped in the [Create Database](#create-database) use-case above. Then, import
-    the database dump `dump.sql` via the [MySQL Workbench](https://www.mysql.com/products/workbench/) client which is
+    the database dump `dump.sql` via the MySQL Workbench client which is
     semi-compatible with MariaDB databases, i.e. core features work some status/performance features do not.
 
     Setup a new connection in the MySQL Workbench (c.f. Figure 14) by clicking the small
@@ -621,22 +621,8 @@ A user wants to create a subset and export it as csv file.
 
 === "JDBC"
 
-    A subset can be created by passing a SQL query to a database where you have at least `read` access (this is the case
-    for e.g. self-created databases). Connect to the database via JDBC, you can obtain the connection string in the UI
-    under the database info (c.f. Figure 20).
-
-    <figure markdown>
-    ![JDBC connection information](../../images/screenshots/database-jdbc.png){ .img-border }
-    </figure>
-
-    ```sql
-    CALL store_query('SELECT `id`,`datetime`,`level` FROM `danube_water_levels`',
-        NOW(), @subsetId)
-    ```
-
-    Afterwards, you can see the subset in the UI with subset id `@subsetId` and persist it there. Only the administrator
-    can persist the subset in the [Data Database](data-db) through JDBC by setting the `persisted`
-    column to `true` in the `qs_queries` table.
+    JDBC access follows the database grants. Create subsets through the REST API, UI or Python client.
+    Query Store procedures are reserved for the Data Service.
 
 === "Python"
 

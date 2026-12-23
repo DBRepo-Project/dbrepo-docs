@@ -35,7 +35,7 @@ In case no PID is available, start by selecting the creator type (natural person
 Fill out the given name, i.e. firstname(s) and family name, i.e. lastname(s). Both form the mandatory field name and
 should have the form `family name, given name`.
 
-If available, provide the PID of your affiliation (e.g. [`https://ror.org/04d836q62`](https://ror.org/04d836q62)), which
+If available, provide the PID of your affiliation (e.g. `https://ror.org/04d836q62`), which
 increases accuracy of the PID record. If not, optionally provide an affiliation name.
 
 <video autoplay loop>

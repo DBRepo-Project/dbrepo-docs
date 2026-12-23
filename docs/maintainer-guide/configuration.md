@@ -7,10 +7,51 @@ quick [Install on Docker](install-docker/). You can (re-)configure most
 components by executing:
 
 ```shell
-make gen-secrets
+INSTALL_SCRIPT=1 bash ./config/gen-secrets.sh
 ```
 
 Note that this script overwrites (previously generated) secrets, use with caution.
+
+### Replication Peers
+
+Cross-site replication sends shared credentials only to explicitly configured peers. Set
+`REPLICATION_ALLOWED_SITES` in `.env` to a comma-separated list of trusted HTTPS origins, for example:
+
+```dotenv
+REPLICATION_ALLOWED_SITES=https://site-b.example.org,https://site-c.example.org
+```
+
+Configure this on every participating site before upgrading the metadata and replication services.
+For Helm, use the list `replicationservice.allowedSites`. Empty configuration disables outbound
+cross-site replication, including retries; local databases are unaffected. Existing queued work is
+not removed. Sites must use root origins without paths, queries or embedded credentials. Redirects
+are rejected; configure the final HTTPS origin directly. HTTP is permitted only for explicitly
+listed loopback addresses during local development.
+
+Use a dedicated replication account with a non-default password. Set
+`REPLICATION_PEER_CREDENTIALS` to select a different account for each target.
+See [HTTP credentials for each replica](../dev/replication-existing-databases.md#http-credentials-for-each-replica).
+Only add sites whose administrators are trusted with those credentials. This allowlist does not
+provide isolation between peers sharing the same account.
+
+To make every new incoming database replica private at creation, set
+`REPLICATION_PRIVATE_REPLICAS=true` on the receiving metadata service
+(Helm: `replicationservice.privateReplicas: true`). The default is false.
+After upgrading an existing site, apply the cumulative metadata migration in
+`dbrepo-metadata-db/migration/replication/schema.sql` before starting the new metadata service.
+
+For an existing replica, open **Settings → Replica visibility → Make this replica private**
+on the receiving site as its local owner or a system administrator. This restricts the
+database, table and view data and schemas, including future replicated objects, and disables
+the managed dashboard. Existing local access grants continue to apply. The restriction
+persists if the site default changes. To protect the first copy, enable the site default
+before starting replication.
+
+After changing the Docker configuration, recreate only the affected services, preserving volumes:
+
+```shell
+docker compose up -d --no-deps dbrepo-metadata-service dbrepo-replication-service
+```
 
 ### Storage Service
 
@@ -21,7 +62,7 @@ You need to manually update the `s3_config.json` file when changing either `S3_A
 Add the admin password to the `.env` file:
 
 ```shell
-echo "IDENTITY_SERVICE_ADMIN_PASSWORD=$(openssl rand -hex 16) >> .env"
+echo "IDENTITY_SERVICE_ADMIN_PASSWORD=$(openssl rand -hex 16)" >> .env
 ```
 
 ### Auth Service
@@ -35,7 +76,7 @@ We need to configure three components:
 First, add the admin password to the `.env` file:
 
 ```shell
-echo "AUTH_SERVICE_ADMIN_PASSWORD=$(openssl rand -hex 16) >> .env"
+echo "AUTH_SERVICE_ADMIN_PASSWORD=$(openssl rand -hex 16)" >> .env
 ```
 
 First, access the Admin UI at [http://localhost:8080](http://localhost:8080) and change the client secret of the
@@ -83,4 +124,3 @@ the default `.env` environment variables.
 Next, create a [user account](../user-guide/create-account) and
 then [create a database](../user-guide/create-database)
 to [import a dataset](../user-guide/import-dataset).
-

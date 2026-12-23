@@ -6,8 +6,9 @@ A user wants to create a database in DBRepo.
 
 ### UI
 
-A database can be created by choosing a name (e.g. My Database), selecting an engine (e.g. MariaDB) and defining the
-visibility, this can be [changed later](update-visibility).
+A database can be created by choosing a name (e.g. My Database) and selecting an engine (e.g. MariaDB). The "Draft"
+checkbox is checked by default: the database is hidden and only users with access can see it. Uncheck it to make the
+database public. This can be [changed later](update-visibility).
 
 <video autoplay loop>
   <source src="/videos/create-database.webm" type="video/webm" />
@@ -18,8 +19,7 @@ visibility, this can be [changed later](update-visibility).
 
 !!! info "Python Compatibility"
 
-    Ensure that you use the same Python library version as the target instance. For example: if you see `1.11.0` in the
-    bottom left, you need to use the `1.11.0` Python library.
+    For DBRepo `@DBREPO_VERSION@` install `dbrepo==@PYTHON_VERSION@`.
 
 List all available containers with their database engine descriptions and obtain a container id.
 
@@ -32,7 +32,7 @@ containers = client.get_containers()
 print(containers)
 ```
 
-Create a public database with the container id from the previous step.
+Create a private database with the container id from the previous step.
 
 ```python
 from dbrepo.RestClient import RestClient

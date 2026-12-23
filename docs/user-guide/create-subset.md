@@ -33,25 +33,23 @@ Currently `HAVING` conditions, `LIMIT` (and by extension `OFFSET`) statements ar
 A subset can be created by specifying a source view (e.g. My View), select the columns that are included in the subset
 and optionally filter by values (e.g. `lot_shape` = `Reg`).
 
-<video autoplay loop>
-  <source src="/videos/create-subset.webm" type="video/webm" />
-  <source src="/videos/create-subset.mp4" type="video/mp4" />
-</video>
-
 ### Python
 
 ```python
+import os
 from dbrepo.RestClient import RestClient
 from dbrepo.api.dto import QueryDefinition, FilterDefinition, FilterType
 
-client = RestClient("http://<hostname>", username="foo", password="bar")
-subset = client.create_subset(<database_id>,
-                              QueryDefinition("my_view",
-                                              ["order", ...],
-                                              filter=FilterDefinition(FilterType.WHERE, "lot_shape", "=", "Reg"),
-                                              page=0,
-                                              size=1000000))
-printf(f"subset id: {subset.id}")
+client = RestClient(os.environ["DBREPO_URL"], username=os.environ["DBREPO_USER"],
+                    password=os.environ["DBREPO_PASSWORD"])
+query = QueryDefinition(
+    datasources=["my_view"],
+    columns=["my_view.lot_shape"],
+    filters=[FilterDefinition(type=FilterType.WHERE, column="my_view.lot_shape",
+                              operator="=", value="Reg")],
+)
+rows = client.create_subset(os.environ["DATABASE_ID"], query, page=0, size=100)
+print(rows.head())
 ```
 
 ## Limitations
@@ -64,3 +62,15 @@ printf(f"subset id: {subset.id}")
     We strongly encourage you to help us implement it as we are welcoming contributors to open-source software and get
     in [contact](../contact) with us, we happily answer requests for collaboration with attached CV and your programming
     experience!
+
+
+## Reusing saved subsets
+
+Each request checks the current database, table and view permissions. This applies to creating a subset, downloading its
+rows and requesting its row count or hash. A saved subset does not retain access after a source becomes private or a grant
+is removed. A public view remains readable according to the view's own visibility.
+
+Saved SQL must reference known sources in the selected database. Replay supports selections, joins, filters and the subset
+builder's timestamp clauses. SQL with function calls, comments, double-quoted tokens, backslash escapes, locking clauses,
+sequence access or no data source is rejected for ordinary users. These restrictions also apply to filter values that
+require backslash escapes. Saved queries outside this supported format need to be recreated with supported expressions.

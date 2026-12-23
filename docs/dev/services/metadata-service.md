@@ -6,7 +6,7 @@ author: Martin Weise
 
 !!! debug "Debug Information"
 
-    Image: [`registry.datalab.tuwien.ac.at/dbrepo/metadata-service:1.11.0`](https://hub.docker.com/r/dbrepo/metadata-service)
+    Image: [`ghcr.io/dbrepo-project/dbrepo/metadata-service:@DBREPO_VERSION@`](https://github.com/orgs/DBRepo-Project/packages)
 
     * Info: `http://<container_ip>:8080/actuator/info`
     * Health: `http://<container_ip>:8080/actuator/health`
@@ -58,7 +58,7 @@ To activate DOI minting, pass your DataCite Fabrica credentials in the environme
 ```yaml title="docker-compose.yml"
 services:
   dbrepo-metadata-service:
-    image: registry.datalab.tuwien.ac.at/dbrepo/metadata-service:1.11.0
+    image: ghcr.io/dbrepo-project/dbrepo/metadata-service:@DBREPO_VERSION@
     environment:
       spring_profiles_active: doi
       DATACITE_URL: https://api.datacite.org
@@ -73,7 +73,7 @@ services:
 The service provides metadata to the table columns in
 the [Metadata Database](metadata-db) from registered ontologies
 like Wikidata [`wd:`](https://wikidata.org), Ontology of Units of
-Measurement [`om2:`](https://www.ontology-of-units-of-measure.org/resource/om-2), Friend of a
+Measurement [`om2:`](https://github.com/HajoRijgersberg/OM), Friend of a
 Friend [`foaf:`](http://xmlns.com/foaf/0.1/), the [`prov:`](http://www.w3.org/ns/prov#) namespace, etc.
 
 ## Limitations

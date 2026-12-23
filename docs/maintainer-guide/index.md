@@ -28,15 +28,15 @@ Before you can use DBRepo on your own computer, you need to install it:
 
     ---
 
-    Use our pre-configured VM image for local testing purposes.
+    Run Docker Compose in a Linux guest.
 
     [:octicons-arrow-right-24: Getting started](install-vm)
 
--   :material-wrench:{ .lg .middle } **Build from Sourcecode**
+-   :material-wrench:{ .lg .middle } **Build from source**
 
     ---
 
-    Use our pre-configured VM image for local testing purposes.
+    Build the container images for DBRepo @DBREPO_VERSION@.
 
     [:octicons-arrow-right-24: Getting started](build-source)
 

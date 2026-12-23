@@ -18,9 +18,9 @@ The API guide describes entry points that can be used to interact with the repos
 
     ---
 
-    This API manages the entire system. Every component can be manged using this API.
+    This API manages the entire system. Every component can be managed using this API.
 
-    [:octicons-arrow-right-24: Swagger UI](/openapi/swagger-ui.html)
+    [:octicons-arrow-right-24: Swagger UI](../openapi/swagger-ui.html)
     [:octicons-arrow-right-24: Reference](rest)
 
 -   :material-queue-first-in-last-out:{ .lg .middle } **AMQP / MQTT API**

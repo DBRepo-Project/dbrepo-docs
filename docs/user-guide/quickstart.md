@@ -26,8 +26,9 @@ The following instances have different authorization mechanisms:
 
 ### UI
 
-A database can be created by choosing a name (e.g. My Database), selecting an engine (e.g. MariaDB) and defining the
-visibility, this can be changed later.
+A database can be created by choosing a name (e.g. My Database) and selecting an engine (e.g. MariaDB). The "Draft"
+checkbox is checked by default: the database is hidden and only users with access can see it. Uncheck it to make the
+database public. This can be changed later.
 
 <video autoplay loop>
   <source src="/videos/create-database.webm" type="video/webm" />
@@ -36,20 +37,24 @@ visibility, this can be changed later.
 
 ### Python
 
-!!! info "Python Compatibility"
-
-    Ensure that you use the same Python library version as the target instance. For example: if you see `1.13.4` in the
-    bottom left, you need to use the `1.13.4` Python library.
+Install `dbrepo==@PYTHON_VERSION@` and pandas. Run the Python examples in order
+in one session. Set `DBREPO_URL`, `DBREPO_USER` and `DBREPO_PASSWORD` in the
+environment. Choose a container ID from `client.get_containers()` and set
+`CONTAINER_ID` to that value before creating the database.
 
 ```python
+import os
 from dbrepo.RestClient import RestClient
 
-client = RestClient("http://<hostname>", username="foo", password="bar")
-database = client.create_database("My Database",
-                                  "6cfb3b8e-1792-4e46-871a-f3d103527203",
-                                  is_public=False,
-                                  is_schema_public=False)
-print(f"database id: {database.id}")
+client = RestClient(os.environ["DBREPO_URL"], username=os.environ["DBREPO_USER"],
+                    password=os.environ["DBREPO_PASSWORD"])
+print(client.get_containers())
+```
+
+```python
+database = client.create_database("My Database", os.environ["CONTAINER_ID"],
+                                  is_public=False, is_schema_public=False)
+print(database.id)
 ```
 
 ## Import Data
@@ -67,18 +72,12 @@ selecting a primary key column and then importing the dataset.
 ### Python
 
 ```python
-from dbrepo.RestClient import RestClient
 from pandas import DataFrame
 
-df = DataFrame({'some_col': 123})
-
-client = RestClient("http://<hostname>", username="foo", password="bar")
-table = client.create_table(<database_id>,
-                            "My Table",
-                            is_public=False,
-                            is_schema_public=False,
-                            dataframe=df)
-print(f"table id: {table.id}")
+df = DataFrame({"measurement": [12, 14, 19]})
+table = client.create_table(database.id, "My Table", is_public=False,
+                            is_schema_public=False, dataframe=df)
+print(table.id)
 ```
 
 ## Create View
@@ -96,18 +95,13 @@ and optionally filter by values (e.g. `street` = `Pave`).
 ### Python
 
 ```python
-from dbrepo.RestClient import RestClient
-from dbrepo.api.dto import QueryDefinition, FilterDefinition, FilterType
+from dbrepo.api.dto import QueryDefinition
 
-client = RestClient("http://<hostname>", username="foo", password="bar")
-view = client.create_view(<database_id>,
-                          "My View",
-                          QueryDefinition("my_table",
-                                          ["order", ...],
-                                          filter=FilterDefinition(FilterType.WHERE, "street", "=", "Pave"),
-                                          is_public=False,
-                                          is_schema_public=False))
-printf(f"view id: {view.id}")
+selection = QueryDefinition(datasources=[table.internal_name],
+                            columns=[f"{table.internal_name}.measurement"])
+view = client.create_view(database.id, "My View", selection,
+                          is_public=False, is_schema_public=False)
+print(view.id)
 ```
 
 ## Create Subset
@@ -117,23 +111,11 @@ printf(f"view id: {view.id}")
 A subset can be created by specifying a source view (e.g. My View), select the columns that are included in the subset
 and optionally filter by values (e.g. `lot_shape` = `Reg`).
 
-<video autoplay loop>
-  <source src="/videos/create-subset.webm" type="video/webm" />
-  <source src="/videos/create-subset.mp4" type="video/mp4" />
-</video>
-
 ### Python
 
 ```python
-from dbrepo.RestClient import RestClient
-from dbrepo.api.dto import QueryDefinition, FilterDefinition, FilterType
-
-client = RestClient("http://<hostname>", username="foo", password="bar")
-subset = client.create_subset(<database_id>,
-                              QueryDefinition("my_view",
-                                              ["order", ...],
-                                              filter=FilterDefinition(FilterType.WHERE, "lot_shape", "=", "Reg"),
-                                              page=0,
-                                              size=1000000))
-printf(f"subset id: {subset.id}")
+query = QueryDefinition(datasources=[view.internal_name],
+                        columns=[f"{view.internal_name}.measurement"])
+rows = client.create_subset(database.id, query, page=0, size=100)
+print(rows.head())
 ```

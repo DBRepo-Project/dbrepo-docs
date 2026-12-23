@@ -6,7 +6,7 @@ author: Martin Weise
 
 !!! debug "Debug Information"
 
-    Image: [`registry.datalab.tuwien.ac.at/dbrepo/data-service:1.13.3`](https://hub.docker.com/r/dbrepo/data-service)
+    Image: [`ghcr.io/dbrepo-project/dbrepo/data-service:@DBREPO_VERSION@`](https://github.com/orgs/DBRepo-Project/packages)
 
     * Info: `http://<container_ip>:8080/actuator/info`
     * Health: `http://<container_ip>:8080/actuator/health`
@@ -23,18 +23,26 @@ author: Martin Weise
 
 ## Overview
 
-The Data Service is responsible for inserting AMQP tuples from the Broker Service into the Data DB
-via [Spring AMQP](https://docs.spring.io/spring-amqp/reference/html/). To increase the number of consumers, scale the
-Data Service up.
+The Consumer Service forwards AMQP messages to the Data Service. The Data Service
+checks the publisher's identity and write access before inserting a row.
+See [broker ingestion](../../admin-guide/broker-ingestion.md).
 
 ## Data Analytics
 
-The Data Service uses [Apache Spark](https://spark.apache.org/), a open-source data analytics engine to load data
-from/into the [Data Database](data-db) with a wide range of open-source connectors. Retrieving data from a subset
-internally generates a view with the 64-character hash of the query. This view is not automatically deleted currently.
+The Data Service uses [Apache Spark](https://spark.apache.org/), a open-source data analytics engine to import data
+into the [Data Database](data-db) with a wide range of open-source connectors. Table, view and subset data is read
+directly from the Data Database over JDBC and streamed to the client while the rows arrive, so exports are not limited
+by the memory of the Data Service or the space in the [Storage Service](storage-service).
 
 The Data Service also uses [DuckDB](https://duckdb.org/), a open-source column-oriented database for large-data analytics. It is used as
 in-memory data type analytics database to suggest data types from a (big) dataset using the larger-than-memory feature.
+
+CSV schema analysis reads one uploaded object at a time. Object paths are bound as
+values in both DuckDB queries, including names with apostrophes or Unicode.
+Analysis rejects `*`, `?`, and `[` because DuckDB treats them as file patterns.
+Pending legacy files with wildcard or bracket-class names must be uploaded again
+and analyzed using the returned opaque key. A closing bracket by itself remains
+a literal filename character. The upload ownership rules also apply to analysis.
 
 ## Caching
 

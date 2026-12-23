@@ -1,53 +1,42 @@
-# DBRepo Documentation
+# DBRepo documentation
 
-Website and documentation source for DBRepo, published at <https://dbrepo-project.github.io/dbrepo-docs/>.
+[Read the documentation](https://dbrepo-project.github.io/dbrepo-docs/). Edit the guides in
+`docs/` and navigation in `zensical.toml`. Use `@DBREPO_VERSION@` for the release number,
+`@CHART_VERSION@` for Helm and `@PYTHON_VERSION@` for the Python package.
+The application repository owns the changelog, operational guides and generated API references.
 
-This repository currently hosts the migrated MkDocs documentation from the DBRepo monorepo. It is intended to grow into the public DBRepo website while keeping the documentation build independent from application code.
+## Build a preview
 
-## Local Development
+Use Python 3.11 and authenticate the GitHub CLI with read access to the public repositories.
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/zensical serve
+```sh
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s scripts -v
+work=$(mktemp -d)
+python scripts/releases.py plan "$work/releases.json"
+python scripts/releases.py preview "$work/releases.json" "$work/site"
+python -m http.server --directory "$work/site"
 ```
 
-Build the static site:
+Open the version directory shown by the plan. Use `build` instead of `preview`
+to include historical releases and the root redirects. Choose an empty output directory.
 
-```bash
-.venv/bin/zensical build
-```
+## Publishing
 
-## Deployment
+The DBRepo **Release documentation** workflow publishes four files and a checksum
+manifest on every stable release. **Docs** checks GitHub Releases twice an hour,
+on pushes to main, and on manual dispatch. An unchanged, successfully deployed
+bundle skips the periodic build. Preview and weekly link checks cannot publish.
 
-The GitHub Actions workflow in `.github/workflows/docs.yml` builds the site on pull requests and pushes to `main`. Pushes to `main` run `mike deploy --push`, which updates the `gh-pages` branch that GitHub Pages serves.
+The latest version uses the current guides. Older versions from 1.15.0 onward use
+the template revision recorded in the release manifest. The versioned pages for
+1.13, 1.14 and 1.14.1 come from the last legacy Pages commit. Matching media files of at least 64 KiB are shared across new versions. The root and
+`latest/` point to the highest stable version. Set the GitHub Pages source to
+GitHub Actions and allow main in the github-pages environment.
 
-Repository settings need GitHub Pages configured with "Deploy from a branch: gh-pages" as the source.
-
-## Versioning
-
-The Zensical configuration keeps `mike` support for documentation versioning. The current deployment workflow publishes version `1.13` and the `latest` alias to the `gh-pages` branch.
-
-For manual versioned publishing, use:
-
-```bash
-.venv/bin/mike deploy --push 1.13 latest
-.venv/bin/mike set-default --push latest
-```
-
-## Generated Artifacts
-
-The initial migration includes generated documentation artifacts copied from the monorepo:
-
-- `docs/api/rest.md`
-- `docs/.openapi/api.yaml`
-- `docs/.openapi/swagger-ui.html`
-
-Future releases should publish these from the DBRepo application repository as release artifacts, then consume them here during the website build.
-
-## Migration Status
-
-- Root-relative documentation links were remediated for mike versioned paths.
-- Active GitLab source URLs were migrated to GitHub; historical changelog links intentionally remain on GitLab.
-- OpenAPI and Python API documentation artifacts are fetched from GitHub releases when available, with committed frozen fallbacks.
-- Scheduled external link checking and site-root `llms.txt` are configured.
+If a release is incomplete, the job fails before deployment. Inspect the application
+workflow, regenerate the bundle for the exact tag if necessary, then run **Docs**.
+The previous Pages deployment remains available. The first migration PR can run
+the reference generator directly on v1.15.0 for its read-only CI preview.

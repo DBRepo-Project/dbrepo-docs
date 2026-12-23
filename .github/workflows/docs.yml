@@ -1,213 +1,138 @@
 name: Docs
-
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
   schedule:
-    # Weekly link-rot sweep (Mondays 06:00 UTC) per D-02
-    - cron: "0 6 * * 1"
+    - cron: '13,43 * * * *'
+    - cron: '0 6 * * 1'
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: "Release tag to fetch (overrides auto-resolved v<docs_version>.x)"
-        required: false
-        type: string
-        default: ""
-      release_repo:
-        description: "Source repo in OWNER/REPO format"
-        required: false
-        type: string
-        default: "DBRepo-Project/dbrepo"
 
 permissions:
   contents: read
 
-env:
-  DOC_VERSION: "1.14"
-
 concurrency:
-  group: pages
+  group: docs-${{ github.event.pull_request.number || 'pages' }}
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.pages.outputs.artifact_id }}
+      key: ${{ steps.plan.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s scripts -v
+      - name: Check for release bundles
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The first PR predates the v1.15.0 assets. Only that PR may build them from source.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$GITHUB_HEAD_REF" == docs/versioned-release-site ]] &&
+             [[ "$(gh release view -R DBRepo-Project/dbrepo --json tagName --jq .tagName)" == v1.15.0 ]] &&
+             [[ "$(gh release view v1.15.0 -R DBRepo-Project/dbrepo --json assets --jq '.assets | length')" == 1 ]]; then
+            echo 'bootstrap=true' >> "$GITHUB_OUTPUT"
+            echo 'latest=1.15.0' >> "$GITHUB_OUTPUT"
+          else
+            python scripts/releases.py plan "$RUNNER_TEMP/releases.json" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.plan.outputs.bootstrap == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: scripts/preview-first-release.sh
+      - if: steps.plan.outputs.bootstrap == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/preview-first-release.sh
+      - uses: actions/cache/restore@v4
+        id: previous
+        if: github.event.schedule == '13,43 * * * *'
+        with:
+          path: .published
+          key: pages-${{ github.sha }}-${{ steps.plan.outputs.digest }}
+          lookup-only: true
+      - name: Render the exact versions
+        if: steps.plan.outputs.bootstrap != 'true' && steps.previous.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ (github.event_name == 'pull_request' || github.event.schedule == '0 6 * * 1') && 'preview' || 'build' }}
+        run: python scripts/releases.py "$MODE" "$RUNNER_TEMP/releases.json" site
+      - name: Upload validated site
+        id: pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.schedule != '0 6 * * 1' && steps.previous.outputs.cache-hit != 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+      - name: Archive current version for link checks
+        if: github.event_name == 'pull_request' || github.event.schedule == '0 6 * * 1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: current
+          path: site/${{ steps.plan.outputs.latest }}/
+          if-no-files-found: error
+          retention-days: 2
+
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.publish != ''
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-    env:
-      # Pitfall 5: inputs context is empty on push/PR triggers; coerce defaults
-      # so push/PR builds do not pass empty unhandled values to the fetch script.
-      INPUT_RELEASE_TAG: ${{ inputs.release_tag || '' }}
-      INPUT_RELEASE_REPO: ${{ inputs.release_repo || 'DBRepo-Project/dbrepo' }}
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - run: echo "${{ needs.build.outputs.key }}" > .published
+      - uses: actions/cache/save@v4
         with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Fetch release artifacts
-        env:
-          # D-15: use the auto-provided GITHUB_TOKEN for gh release access (no
-          # secret). Token is scoped to step env only; never printed or logged.
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_REPO: ${{ env.INPUT_RELEASE_REPO }}
-          RELEASE_TAG_OVERRIDE: ${{ env.INPUT_RELEASE_TAG }}
-          DOC_VERSION: ${{ env.DOC_VERSION }}
-        run: bash scripts/fetch-artifacts.sh
-
-      - name: Verify tools
-        run: |
-          which zensical
-          which mike
-
-      - name: Configure git identity
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: Strict pre-deploy build gate
-        run: zensical build --strict
-
-      - name: Deploy with mike
-        run: mike deploy --push --update-aliases "$DOC_VERSION" latest
-
-      - name: Set default version
-        run: mike set-default --push latest
-
-  build-check:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    env:
-      # D-21: PR build-check exercises the full fetch+fallback flow on every PR.
-      INPUT_RELEASE_TAG: ${{ inputs.release_tag || '' }}
-      INPUT_RELEASE_REPO: ${{ inputs.release_repo || 'DBRepo-Project/dbrepo' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Fetch release artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_REPO: ${{ env.INPUT_RELEASE_REPO }}
-          RELEASE_TAG_OVERRIDE: ${{ env.INPUT_RELEASE_TAG }}
-          DOC_VERSION: ${{ env.DOC_VERSION }}
-        run: bash scripts/fetch-artifacts.sh
-
-      - name: Build site
-        run: zensical build --strict
+          path: .published
+          key: pages-${{ github.sha }}-${{ needs.build.outputs.key }}
 
   link-check:
-    # VER-01 / D-01/D-02: dual-trigger lychee job.
-    # PR runs fail the CI on new broken external links; weekly schedule runs
-    # report-only and open an issue so transient 5xx/DNS hiccups don't block deploys.
-    if: github.event_name == 'pull_request' || github.event_name == 'schedule'
+    needs: build
+    if: github.event_name == 'pull_request' || github.event.schedule == '0 6 * * 1'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       issues: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
         with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Build site
-        run: zensical build --strict
-
-      - name: Determine lychee inputs
-        id: inputs
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "fail=true"  >> "$GITHUB_OUTPUT"
-          else
-            echo "fail=false" >> "$GITHUB_OUTPUT"
-          fi
-
+          name: current
+          path: site
       - name: Lychee external link check
         id: lychee
         uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411
         with:
-          fail: ${{ steps.inputs.outputs.fail }}
+          fail: ${{ github.event_name == 'pull_request' }}
           args: >-
             site/
             --exclude-path site/dev/changelog
             --exclude 'gitlab\.phaidra\.org'
+            --exclude 'dbrepo-project\.github\.io/dbrepo-docs/'
             --max-concurrency 16
             --no-progress
+            --scheme https
         env:
           GITHUB_TOKEN: ${{ github.token }}
-
-      - name: Create issue from weekly report
+      - name: Weekly link report
         if: github.event_name == 'schedule' && steps.lychee.outputs.exit_code != 0
-        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710
-        with:
-          title: Weekly link-check report
-          content-filepath: ./lychee/out.md
-          labels: automated, link-rot
-
-  dry-run:
-    # D-19/D-20: manual-trigger dry-run validates fetch + zensical build without
-    # deploying. Proves fetched (or frozen-fallback) artifacts produce a valid
-    # site end-to-end. Runs only on workflow_dispatch.
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    env:
-      INPUT_RELEASE_TAG: ${{ inputs.release_tag || '' }}
-      INPUT_RELEASE_REPO: ${{ inputs.release_repo || 'DBRepo-Project/dbrepo' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-          cache: pip
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Fetch release artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_REPO: ${{ env.INPUT_RELEASE_REPO }}
-          RELEASE_TAG_OVERRIDE: ${{ env.INPUT_RELEASE_TAG }}
-          DOC_VERSION: ${{ env.DOC_VERSION }}
-        run: bash scripts/fetch-artifacts.sh
-
-      - name: Build site
-        run: zensical build --strict
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title 'Weekly link-check report' --body-file ./lychee/out.md --label automated --label link-rot

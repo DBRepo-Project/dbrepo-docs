@@ -1,0 +1,96 @@
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from releases import MANIFEST, assemble, plan
+from render import FILES, unpack, verify
+import tarfile
+
+
+def release(version):
+    return {"tag_name": "v" + version, "draft": False, "prerelease": False,
+            "assets": [{"name": f, "id": i, "state": "uploaded"}
+                       for i, f in enumerate(sorted(FILES | {MANIFEST}))]}
+
+
+class ReleaseTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        self.assets = {
+            "openapi.yaml": b"info: {version: 1.15.0}\npaths: {/x: {get: {}}}",
+            "rest.md": b"DBRepo 1.15.0\n| GET | `/x` | ok |",
+            "python-sphinx.tar.gz": b"client", "guides.tar.gz": b"guides"
+        }
+
+    def bundle(self):
+        sums = {}
+        for name, data in self.assets.items():
+            (self.base / name).write_bytes(data)
+            sums[name] = hashlib.sha256(data).hexdigest()
+        (self.base / MANIFEST).write_text(json.dumps(
+            {"tag": "v1.15.0", "source": "sha", "files": sums}))
+
+    def test_release_order(self):
+        rows = [release(v) for v in ("1.15.1", "1.15.10", "1.15.2", "1.14.1", "2.0.0-rc1")]
+        rows += [dict(release("2.0.0"), draft=True), dict(release("1.16.0"), prerelease=True)]
+        self.assertEqual(list(plan(rows)), ["v1.15.10", "v1.15.2", "v1.15.1"])
+
+    def test_missing_assets_block_deploy(self):
+        for asset in FILES | {MANIFEST}:
+            row = release("1.15.0")
+            row["assets"] = [a for a in row["assets"] if a["name"] != asset]
+            with self.assertRaises(ValueError):
+                plan([row])
+
+    def test_revision_and_digest(self):
+        self.bundle()
+        verify(self.base, "v1.15.0", "sha")
+        for tag, sha in [("v1.15.1", "sha"), ("v1.15.0", "old")]:
+            with self.assertRaises(ValueError):
+                verify(self.base, tag, sha)
+        (self.base / "guides.tar.gz").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            verify(self.base, "v1.15.0", "sha")
+
+    def test_stale_reference_fails_even_with_matching_checksums(self):
+        for filename in ["openapi.yaml", "rest.md"]:
+            with self.subTest(filename=filename):
+                old = self.assets[filename]
+                self.assets[filename] = old.replace(b"1.15.0", b"1.13.3")
+                self.bundle()
+                with self.assertRaises(ValueError):
+                    verify(self.base, "v1.15.0", "sha")
+                self.assets[filename] = old
+
+    def test_incomplete_reference(self):
+        self.assets["rest.md"] = b"DBRepo 1.15.0\n"
+        self.bundle()
+        with self.assertRaises(ValueError):
+            verify(self.base, "v1.15.0", "sha")
+
+    def test_archive_cannot_escape(self):
+        path = self.base / "bad.tar"
+        with tarfile.open(path, "w") as archive:
+            archive.addfile(tarfile.TarInfo("../escaped"))
+        with self.assertRaises(tarfile.FilterError):
+            unpack(path, self.base / "output")
+
+    def test_old_versions_and_deep_links(self):
+        old = self.base / "old"
+        out = self.base / "site"
+        (old / "1.14").mkdir(parents=True)
+        (old / "1.14/index.html").write_text("old version")
+        (old / "versions.json").write_text('[{"version":"1.14","aliases":["latest"]}]')
+        (out / "1.15.0/api").mkdir(parents=True)
+        (out / "1.15.0/api/index.html").write_text("new reference")
+        (out / "1.15.0/llms.txt").write_text("links")
+        assemble(out, old, ["1.15.0"])
+        self.assertEqual((out / "1.14/index.html").read_text(), "old version")
+        self.assertIn("../../1.15.0/api/", (out / "latest/api/index.html").read_text())
+        self.assertIn("1.15.0/", (out / "index.html").read_text())
+        versions = json.loads((out / "versions.json").read_text())
+        self.assertEqual([v["aliases"] for v in versions], [["latest"], []])

@@ -8,6 +8,10 @@ author: Martin Weise
     demonstration and should not be used in public deployments or in production. It is a quick installation method and
     is intended for a quick look at DBRepo.
 
+!!! warning "Legacy image"
+    This example uses a historical VM image. For DBRepo @DBREPO_VERSION@, use
+    [Docker](install-docker.md) or [Kubernetes](install-kubernetes.md).
+
 ## TL;DR
 
 [Download the live image](https://www.ifs.tuwien.ac.at/1.12.0/debian-13-testing-live-dbrepo-amd64.iso) and create a VM using your hypervisor. Below is an [extended example](#example) on how to do this on Debian with libvirt.

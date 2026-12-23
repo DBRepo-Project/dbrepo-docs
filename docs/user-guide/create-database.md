@@ -19,8 +19,8 @@ database public. This can be [changed later](update-visibility).
 
 !!! info "Python Compatibility"
 
-    Ensure that you use the same Python library version as the target instance. For example: if you see `1.11.0` in the
-    bottom left, you need to use the `1.11.0` Python library.
+    Ensure that you use the same Python library version as the target instance. For example: if you see `@DBREPO_VERSION@` in the
+    bottom left, you need to use the `@DBREPO_VERSION@` Python library.
 
 List all available containers with their database engine descriptions and obtain a container id.
 
@@ -33,7 +33,7 @@ containers = client.get_containers()
 print(containers)
 ```
 
-Create a public database with the container id from the previous step.
+Create a private database with the container id from the previous step.
 
 ```python
 from dbrepo.RestClient import RestClient

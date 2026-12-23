@@ -6,7 +6,7 @@ author: Martin Weise
 
 !!! debug "Debug Information"
 
-    Image: [`registry.datalab.tuwien.ac.at/dbrepo/data-service:1.13.3`](https://hub.docker.com/r/dbrepo/data-service)
+    Image: [`ghcr.io/dbrepo-project/dbrepo/data-service:@DBREPO_VERSION@`](https://github.com/orgs/DBRepo-Project/packages)
 
     * Info: `http://<container_ip>:8080/actuator/info`
     * Health: `http://<container_ip>:8080/actuator/health`
@@ -23,9 +23,9 @@ author: Martin Weise
 
 ## Overview
 
-The Data Service is responsible for inserting AMQP tuples from the Broker Service into the Data DB
-via [Spring AMQP](https://docs.spring.io/spring-amqp/reference/html/). To increase the number of consumers, scale the
-Data Service up.
+The Consumer Service forwards AMQP messages to the Data Service. The Data Service
+checks the publisher's identity and write access before inserting a row.
+See [broker ingestion](../../admin-guide/broker-ingestion.md).
 
 ## Data Analytics
 
@@ -36,6 +36,13 @@ by the memory of the Data Service or the space in the [Storage Service](storage-
 
 The Data Service also uses [DuckDB](https://duckdb.org/), a open-source column-oriented database for large-data analytics. It is used as
 in-memory data type analytics database to suggest data types from a (big) dataset using the larger-than-memory feature.
+
+CSV schema analysis reads one uploaded object at a time. Object paths are bound as
+values in both DuckDB queries, including names with apostrophes or Unicode.
+Analysis rejects `*`, `?`, and `[` because DuckDB treats them as file patterns.
+Pending legacy files with wildcard or bracket-class names must be uploaded again
+and analyzed using the returned opaque key. A closing bracket by itself remains
+a literal filename character. The upload ownership rules also apply to analysis.
 
 ## Caching
 

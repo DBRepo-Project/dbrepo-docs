@@ -39,8 +39,8 @@ database public. This can be changed later.
 
 !!! info "Python Compatibility"
 
-    Ensure that you use the same Python library version as the target instance. For example: if you see `1.13.4` in the
-    bottom left, you need to use the `1.13.4` Python library.
+    Ensure that you use the same Python library version as the target instance. For example: if you see `@DBREPO_VERSION@` in the
+    bottom left, you need to use the `@DBREPO_VERSION@` Python library.
 
 ```python
 from dbrepo.RestClient import RestClient

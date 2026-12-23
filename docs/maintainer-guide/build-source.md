@@ -17,7 +17,7 @@ Clone the source code repository and build the container images:
     ```shell
     git clone git@github.com:DBRepo-Project/dbrepo.git && \
     cd dbrepo && \
-    git checkout release-1.14 && \
+    git checkout v@DBREPO_VERSION@ && \
     make build-java-lib build-images
     ```
 
@@ -26,7 +26,7 @@ Clone the source code repository and build the container images:
     ```shell
     git clone https://github.com/DBRepo-Project/dbrepo.git && \
     cd dbrepo && \
-    git checkout release-1.14 && \
+    git checkout v@DBREPO_VERSION@ && \
     make build-java-lib build-images
     ```
 
@@ -80,7 +80,7 @@ Clone the source code repository:
     ```shell
     git clone git@github.com:DBRepo-Project/dbrepo.git && \
     cd dbrepo && \
-    git checkout release-1.14
+    git checkout v@DBREPO_VERSION@
     ```
 
 === "HTTPS"
@@ -88,7 +88,7 @@ Clone the source code repository:
     ```shell
     git clone https://github.com/DBRepo-Project/dbrepo.git && \
     cd dbrepo && \
-    git checkout release-1.14
+    git checkout v@DBREPO_VERSION@
     ```
 
 Build the Docker container images and auxiliary files needed for the Auth Service:

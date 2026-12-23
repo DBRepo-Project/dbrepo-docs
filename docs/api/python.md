@@ -1,33 +1,30 @@
----
-author: Martin Weise
----
-
 # Python API
 
-The DBRepo Python library is a convenience wrapper for data scientists and covers most of the
-REST API surface. It is published on [PyPI](https://pypi.org/project/dbrepo/) as `dbrepo`.
+Install the client that matches your DBRepo instance.
 
-## Version matching
-
-Ensure that you use the same Python library version as the target DBRepo instance. For example:
-if you see `1.13` in the version selector (bottom left of the docs), install the matching
-`1.13.x` Python library:
-
-```bash
-pip install dbrepo==1.13.*
+```shell
+python -m pip install "dbrepo==@DBREPO_VERSION@"
 ```
 
-## Sphinx API reference
+- [REST client](../python/guide/rest-client.html)
+- [AMQP client](../python/guide/amqp-client.html)
+- [Python package on PyPI](https://pypi.org/project/dbrepo/@DBREPO_VERSION@/)
 
-> **Sphinx UI not yet available:** The Python API Sphinx reference is published as a release
-> artifact from the [DBRepo monorepo](https://github.com/DBRepo-Project/dbrepo). It will be
-> served here once the first GitHub release with Python Sphinx assets is cut. In the meantime,
-> see the [PyPI page](https://pypi.org/project/dbrepo/) for the API surface.
+## Queue a replica
 
-## Installation
+Use a database owner or system account on the primary site. Configure the
+[allowed destinations](../dev/replication-existing-databases.md) on the server first.
 
-```bash
-pip install dbrepo
+```python
+import os
+from dbrepo.RestClient import RestClient
+
+client = RestClient(endpoint=os.environ["DBREPO_URL"],
+                    username=os.environ["DBREPO_USER"],
+                    password=os.environ["DBREPO_PASSWORD"])
+job = client.add_database_replica(os.environ["DATABASE_ID"], "https://replica.example.org")
+print(job)
 ```
 
-See the [getting started guide](../get-started.md) for a walkthrough.
+Acceptance queues the transfer. Check the replication page for progress and failures.
+See the [quickstart](../user-guide/quickstart.md) for reading and importing data.

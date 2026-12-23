@@ -6,7 +6,7 @@ author: Martin Weise
 
 To install DBRepo in your existing cluster, download the
 sample [
-`values.yaml`](https://github.com/DBRepo-Project/dbrepo/blob/main/helm/dbrepo/values.yaml)
+`values.yaml`](https://github.com/DBRepo-Project/dbrepo/blob/v@DBREPO_VERSION@/helm/dbrepo/values.yaml)
 for your deployment and update the variables, especially `hostname` and `ingress`.
 
 ```shell
@@ -14,7 +14,7 @@ helm upgrade --install dbrepo \
   -n dbrepo \
   "oci://ghcr.io/dbrepo-project/helm/dbrepo" \
   --values ./values.yaml \
-  --version "1.14.1" \
+  --version "@DBREPO_VERSION@" \
   --create-namespace \
   --cleanup-on-fail
 ```
@@ -70,6 +70,20 @@ services: '45'
 
 For a smaller cluster, lower the `replicaCount` and `resourcesPreset` values in your `values.yaml`.
 
+## Galera recovery and application traffic
+
+For both database StatefulSets, readiness requires a primary component, a synced
+local node and `wsrep_ready=ON`. The headless service still advertises peers for
+discovery. The application service routes to ready pods. A responsive SQL
+listener can stay alive while a node waits for quorum. The startup probe allows
+30 minutes for initialization or state transfer. Increase its failure threshold
+if your largest measured recovery takes longer.
+
+When all pods are unready, inspect the Galera status and the previous container
+logs on each node. After a full cluster outage, preserve the volumes and recover
+the most advanced node before restoring traffic. A readiness probe cannot choose
+a safe bootstrap node. See the [MariaDB quorum recovery procedure](https://mariadb.com/docs/galera-cluster/high-availability/resetting-the-quorum-cluster-bootstrap).
+
 ## Uninstall
 
 Remove DBRepo by stopping and removing all pods and persistent volume claims:
@@ -87,5 +101,5 @@ kubectl -n dbrepo \
 !!! danger "Further configuration is highly recommended"
 
     The default `values.yaml` contains default passwords and secrets. Change them before you make the deployment
-    publicly available. Please visit the [configuration](configuration/) page in the next step to complete the
+    publicly available. Please visit the [configuration](configuration.md) page in the next step to complete the
     installation.

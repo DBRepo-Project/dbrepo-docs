@@ -39,6 +39,26 @@ nav = [
   { "Maintainer Guide" = [
     "maintainer-guide/index.md",
     "maintainer-guide/configuration.md",
+    { "Replication" = [
+      { "Overview" = "replication.md" },
+      { "Add a replica" = "dev/replication-existing-databases.md" },
+      { "Delivery and recovery" = "dev/replication-outbox-recovery.md" },
+      { "RabbitMQ" = "dev/replication-rabbitmq.md" },
+      { "Permanent deletion" = "maintainer-guide/purge-archived-table.md" },
+    ]},
+    { "Administration" = [
+      { "Broker ingestion" = "admin-guide/broker-ingestion.md" },
+      { "Broker password rotation" = "admin-guide/broker-password-rotation.md" },
+      { "Consumer retries" = "admin-guide/consumer-retries.md" },
+      { "Dashboard content upgrade" = "admin-guide/dashboard-content-upgrade.md" },
+      { "Image default constraint" = "admin-guide/image-default-constraint.md" },
+      { "Query store worktables" = "admin-guide/query-store-worktables.md" },
+      { "Register container" = "admin-guide/register-container.md" },
+      { "Restrict query store routines" = "admin-guide/restrict-query-store-routines.md" },
+      { "Rotate realm signing keys" = "admin-guide/rotate-realm-signing-keys.md" },
+      { "Rotate ui secrets" = "admin-guide/rotate-ui-secrets.md" },
+      { "Upload storage" = "admin-guide/upload-storage.md" },
+    ]},
     { "Customization" = "customization.md" },
     { "Deployments" = [
       { "Install on Kubernetes" = "maintainer-guide/install-kubernetes.md" },
@@ -101,6 +121,7 @@ nav = [
     { "UI" = [
       { "Repository" = "dev/services/ui.md" },
     ]},
+      { "Live client checks" = "developer-guide/live-check-contracts.md" },
     { "Changelog" = "dev/changelog.md" },
     { "Contributing" = "dev/contributing.md" },
   ]},
@@ -192,7 +213,7 @@ homepage = "https://dbrepo-project.github.io/dbrepo-docs/"
 
 [project.extra.version]
 provider = "mike"
-default = "1.13"
+default = "@DBREPO_VERSION@"
 
 [[project.extra.social]]
 icon = "simple/artifacthub"

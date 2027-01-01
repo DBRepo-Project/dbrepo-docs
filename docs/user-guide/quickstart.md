@@ -26,9 +26,11 @@ The following instances have different authorization mechanisms:
 
 ### UI
 
-A database can be created by choosing a name (e.g. My Database) and selecting an engine (e.g. MariaDB). The "Draft"
-checkbox is checked by default: the database is hidden and only users with access can see it. Uncheck it to make the
-database public. This can be changed later.
+Choose a name and a database engine. On **1.16 and later**, each database starts as a private draft.
+Invite collaborators in **Settings**. When the metadata is ready, the owner can publish it there.
+The data and schema stay private until you [change access](update-visibility.md).
+
+On 1.15 and earlier, the **Draft** checkbox in the video only sets both visibility flags to private.
 
 <video autoplay loop>
   <source src="/videos/create-database.webm" type="video/webm" />

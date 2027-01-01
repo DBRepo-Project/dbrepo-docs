@@ -2,6 +2,18 @@
 author: Martin Weise
 ---
 
+## Database records and saved selections (from 1.16)
+
+[Publishing a database](create-database.md) creates an HTTPS URL for the evolving resource.
+Registering a DOI is optional. The resolver returns HTML in a browser and accepts `application/json`
+and `application/ld+json`. Keep using the original URL if access to the data changes.
+
+For a fixed selection, save the query and cite its own record. Publication checks historical replay
+against the stored row count and v2 result hash. Identical saved queries with the same execution context
+and result can reuse a citation. A changed query or result needs its own record. The result hash cannot
+verify row order. For a reproducible train/test split, include a unique tie breaker in the sort order
+and save the row IDs assigned to each group. See the [RDA recommendations](https://www.rd-alliance.org/wp-content/uploads/2025/04/20250404_Dynamic_data_citation.pdf).
+
 <center>
 ```mermaid
 graph LR

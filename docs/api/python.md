@@ -10,6 +10,13 @@ python -m pip install "dbrepo==@PYTHON_VERSION@"
 - [AMQP client](../python/guide/amqp-client.html)
 - [Python package on PyPI](https://pypi.org/project/dbrepo/@PYTHON_VERSION@/)
 
+## Publish a database (from 1.16)
+
+`create_database` defaults to private access. Public flags from older clients cannot publish a draft.
+Use [publish_database](../user-guide/create-database.md#publish-a-record-from-116) before changing public
+access or adding replica sites. The response includes `publication_state`, `first_published_at` and
+`record_url`. Earlier servers may omit these fields.
+
 ## Queue a replica
 
 Use a database owner or system account on the primary site. Configure the

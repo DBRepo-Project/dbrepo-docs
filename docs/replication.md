@@ -4,6 +4,10 @@ A primary site accepts writes. Each replica receives the schema, historical rows
 Replication is asynchronous. A queued request tells you that work has been accepted. Verify completion
 on the **Replication** page before relying on the copy.
 
+From 1.16, publish the database record at the primary site before adding replicas.
+Do not pass replica URLs at creation. Verify that each replica reports the same `record_url`
+and `first_published_at` as the primary. Local database IDs can differ.
+
 ## Before the first transfer
 
 1. Back up metadata, versioned databases and outboxes. Upgrade participating sites together.

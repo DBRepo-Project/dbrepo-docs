@@ -12,6 +12,12 @@ The update procedure is:
    new [Helm Chart](install-kubernetes.md).
 4. Restart the application.
 
+For the 1.16 upgrade, apply `dbrepo-metadata-db/migration/database-publication.sql` before restarting
+any site. Save the review report. A history of published database identifiers gives `LEGACY_PUBLISHED`.
+Other existing records stay protected as `LEGACY_REVIEW`. Never classify a database as a draft on the
+basis of private access. The original site operator keeps old HTTPS resolver URLs and redirects working
+through renames and site migrations. Check the publication guide in the release's admin guides for details.
+
 Existing database dashboards also need a [generated-content refresh](../admin-guide/dashboard-content-upgrade.md)
 before dashboard access resumes. Deploying new images alone leaves the previous dashboard JSON in Grafana.
 
